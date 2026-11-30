@@ -1,5 +1,10 @@
 public class Main {
+
     public static void main(String[] args) {
-        System.out.println("Timetable Project is running!");
+
+        DataLoader dataLoader = new DataLoader();
+
+        System.out.println("Courses loaded: "
+                + dataLoader.loadCourses().size());
     }
 }
