@@ -29,6 +29,34 @@ public class Course {
         this.sessions = new ArrayList<>();
     }
 
+    public String getCode() {
+        return code;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public int getYearGroup() {
+        return yearGroup;
+    }
+
+    public String getInstructorId() {
+        return instructorId;
+    }
+
+    public int getTheoryHours() {
+        return theoryHours;
+    }
+
+    public int getLabHours() {
+        return labHours;
+    }
+
+    public int getStudents() {
+        return students;
+    }
+
     public List<Session> getSessions() {
         return sessions;
     }
