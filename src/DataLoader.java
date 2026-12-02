@@ -20,6 +20,11 @@ public class DataLoader {
         String fileName = "data/courses.csv";
         courses.clear();
 
+        // Make sure instructors are loaded before validating instructor IDs
+        if (instructors.isEmpty()) {
+            loadInstructors();
+        }
+
         try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
 
             String line = br.readLine(); // header
@@ -55,6 +60,14 @@ public class DataLoader {
                         continue;
                     }
 
+                    if (!instructorExists(instructorId)) {
+                        System.out.println(
+                                "Warning: Instructor " + instructorId +
+                                        " not found. Course record skipped."
+                        );
+                        continue;
+                    }
+
                     courses.add(new Course(
                             code,
                             title,
@@ -75,6 +88,18 @@ public class DataLoader {
         }
 
         return courses;
+    }
+
+    private boolean instructorExists(String instructorId) {
+
+        for (Instructor instructor : instructors) {
+
+            if (instructor.getId().equals(instructorId)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public List<Instructor> loadInstructors() {
@@ -107,17 +132,27 @@ public class DataLoader {
                 // parts[3] = preferred/available slots
 
                 if (parts.length >= 3 && !parts[2].trim().isEmpty()) {
-                    addTimeSlots(
-                            instructor.getUnavailableSlots(),
-                            parts[2].trim()
-                    );
+
+                    String[] unavailableSlots = parts[2].trim().split(",");
+
+                    for (String slot : unavailableSlots) {
+                        addTimeRange(
+                                instructor.getUnavailableSlots(),
+                                slot.trim()
+                        );
+                    }
                 }
 
                 if (parts.length >= 4 && !parts[3].trim().isEmpty()) {
-                    addTimeSlots(
-                            instructor.getAvailableSlots(),
-                            parts[3].trim()
-                    );
+
+                    String[] availableSlots = parts[3].trim().split(",");
+
+                    for (String slot : availableSlots) {
+                        addTimeRange(
+                                instructor.getAvailableSlots(),
+                                slot.trim()
+                        );
+                    }
                 }
 
                 instructors.add(instructor);
@@ -130,40 +165,31 @@ public class DataLoader {
         return instructors;
     }
 
-    private void addTimeSlots(List<TimeSlot> slotList, String slotText) {
+    private void addTimeRange(List<TimeSlot> list, String slot) {
 
-        String[] slots = slotText.split(",");
+        if (slot.length() < 8) {
+            return;
+        }
 
-        for (String slot : slots) {
+        try {
+            String day = slot.substring(0, 3).toUpperCase();
 
-            slot = slot.trim();
+            int startHour = Integer.parseInt(
+                    slot.substring(3, 5)
+            );
 
-            // Example: FRI09-12
-            // Length = 8
-            if (slot.length() < 8) {
-                continue;
+            int endHour = Integer.parseInt(
+                    slot.substring(6, 8)
+            );
+
+            for (int hour = startHour; hour < endHour; hour++) {
+                list.add(new TimeSlot(day, hour));
             }
 
-            try {
-                String day = slot.substring(0, 3);
-
-                int startHour = Integer.parseInt(
-                        slot.substring(3, 5)
-                );
-
-                int endHour = Integer.parseInt(
-                        slot.substring(6, 8)
-                );
-
-                for (int hour = startHour; hour < endHour; hour++) {
-                    slotList.add(new TimeSlot(day, hour));
-                }
-
-            } catch (NumberFormatException e) {
-                System.out.println(
-                        "Warning: Invalid time slot skipped: " + slot
-                );
-            }
+        } catch (Exception e) {
+            System.out.println(
+                    "Warning: Invalid time slot skipped: " + slot
+            );
         }
     }
 }
