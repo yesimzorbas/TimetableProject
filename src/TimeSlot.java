@@ -1,3 +1,4 @@
+
 public class TimeSlot {
 
     private String day;
@@ -47,5 +48,11 @@ public class TimeSlot {
     @Override
     public int hashCode() {
         return 31 * day.hashCode() + startHour;
+    }
+
+    @Override
+    public String toString() {
+        return day + " " + String.format("%02d:00 - %02d:00",
+                startHour, startHour + 1);
     }
 }

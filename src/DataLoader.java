@@ -1,3 +1,4 @@
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -16,29 +17,42 @@ public class DataLoader {
         rooms = new ArrayList<>();
     }
 
+    // ==================== LOAD COURSES ====================
+
     public List<Course> loadCourses() {
         String fileName = "data/courses.csv";
         courses.clear();
 
-        // Make sure instructors are loaded before validating instructor IDs
         if (instructors.isEmpty()) {
             loadInstructors();
         }
 
-        try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
+        try (BufferedReader br =
+                     new BufferedReader(new FileReader(fileName))) {
 
-            String line = br.readLine(); // header
+            String line;
+            int lineNumber = 0;
 
             while ((line = br.readLine()) != null) {
+                lineNumber++;
 
-                if (line.trim().isEmpty()) {
+                line = line.replace("\uFEFF", "").trim();
+
+                if (line.isEmpty()) {
                     continue;
                 }
 
-                String[] parts = line.split(",");
+                if (line.toLowerCase().startsWith("code,")) {
+                    continue;
+                }
+
+                String[] parts = line.split(",", -1);
 
                 if (parts.length != 7) {
-                    System.out.println("Warning: Invalid course record skipped.");
+                    System.out.println(
+                            "Invalid course at line " + lineNumber
+                                    + ": " + line
+                    );
                     continue;
                 }
 
@@ -51,19 +65,21 @@ public class DataLoader {
                     int labHours = Integer.parseInt(parts[5].trim());
                     int students = Integer.parseInt(parts[6].trim());
 
-                    if (yearGroup < 1 || yearGroup > 4 ||
-                            theoryHours < 0 ||
-                            labHours < 0 ||
-                            students <= 0) {
+                    if (code.isEmpty() || title.isEmpty()
+                            || yearGroup < 1 || yearGroup > 4
+                            || theoryHours < 0 || labHours < 0
+                            || students <= 0) {
 
-                        System.out.println("Warning: Invalid course record skipped.");
+                        System.out.println(
+                                "Invalid course at line " + lineNumber
+                                        + ": " + line
+                        );
                         continue;
                     }
 
                     if (!instructorExists(instructorId)) {
                         System.out.println(
-                                "Warning: Instructor " + instructorId +
-                                        " not found. Course record skipped."
+                                "Instructor not found: " + instructorId
                         );
                         continue;
                     }
@@ -79,22 +95,31 @@ public class DataLoader {
                     ));
 
                 } catch (NumberFormatException e) {
-                    System.out.println("Warning: Invalid course record skipped.");
+                    System.out.println(
+                            "Invalid number at line " + lineNumber
+                                    + ": " + line
+                    );
                 }
             }
 
         } catch (IOException e) {
-            System.out.println("Error reading courses file.");
+            System.out.println(
+                    "Error reading courses file: " + e.getMessage()
+            );
         }
 
         return courses;
     }
 
     private boolean instructorExists(String instructorId) {
+        if (instructorId == null) {
+            return false;
+        }
 
         for (Instructor instructor : instructors) {
-
-            if (instructor.getId().equals(instructorId)) {
+            if (instructor != null
+                    && instructor.getId() != null
+                    && instructorId.equalsIgnoreCase(instructor.getId())) {
                 return true;
             }
         }
@@ -102,38 +127,46 @@ public class DataLoader {
         return false;
     }
 
+    // ==================== LOAD INSTRUCTORS ====================
+
     public List<Instructor> loadInstructors() {
         String fileName = "data/instructors.txt";
         instructors.clear();
 
-        try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
+        try (BufferedReader br =
+                     new BufferedReader(new FileReader(fileName))) {
 
             String line;
 
             while ((line = br.readLine()) != null) {
 
-                if (line.trim().isEmpty()) {
+                line = line.replace("\uFEFF", "").trim();
+
+                if (line.isEmpty()) {
                     continue;
                 }
 
-                String[] parts = line.split(";");
+                String[] parts = line.split(";", -1);
 
                 if (parts.length < 2) {
-                    System.out.println("Warning: Invalid instructor record skipped.");
+                    System.out.println(
+                            "Warning: Invalid instructor record skipped."
+                    );
                     continue;
                 }
 
                 String id = parts[0].trim();
                 String name = parts[1].trim();
 
+                if (id.isEmpty() || name.isEmpty()) {
+                    continue;
+                }
+
                 Instructor instructor = new Instructor(id, name);
 
-                // parts[2] = unavailable slots
-                // parts[3] = preferred/available slots
-
                 if (parts.length >= 3 && !parts[2].trim().isEmpty()) {
-
-                    String[] unavailableSlots = parts[2].trim().split(",");
+                    String[] unavailableSlots =
+                            parts[2].trim().split(",");
 
                     for (String slot : unavailableSlots) {
                         addTimeRange(
@@ -144,8 +177,8 @@ public class DataLoader {
                 }
 
                 if (parts.length >= 4 && !parts[3].trim().isEmpty()) {
-
-                    String[] availableSlots = parts[3].trim().split(",");
+                    String[] availableSlots =
+                            parts[3].trim().split(",");
 
                     for (String slot : availableSlots) {
                         addTimeRange(
@@ -159,15 +192,99 @@ public class DataLoader {
             }
 
         } catch (IOException e) {
-            System.out.println("Error reading instructors file.");
+            System.out.println(
+                    "Error reading instructors file: " + e.getMessage()
+            );
         }
 
         return instructors;
     }
 
+    // ==================== LOAD ROOMS ====================
+
+    public List<Room> loadRooms() {
+        String fileName = "data/rooms.csv";
+        rooms.clear();
+
+        try (BufferedReader br =
+                     new BufferedReader(new FileReader(fileName))) {
+
+            String line;
+            boolean firstLine = true;
+
+            while ((line = br.readLine()) != null) {
+
+                line = line.replace("\uFEFF", "").trim();
+
+                if (line.isEmpty()) {
+                    continue;
+                }
+
+                if (firstLine) {
+                    firstLine = false;
+
+                    if (line.toLowerCase().startsWith("id,")) {
+                        continue;
+                    }
+                }
+
+                String[] parts = line.split(",", -1);
+
+                if (parts.length < 3) {
+                    System.out.println(
+                            "Warning: Invalid room record skipped."
+                    );
+                    continue;
+                }
+
+                try {
+                    String id = parts[0].trim();
+                    String type = parts[1].trim();
+                    int capacity = Integer.parseInt(parts[2].trim());
+
+                    if (id.isEmpty() || type.isEmpty() || capacity <= 0) {
+                        continue;
+                    }
+
+                    Room room = new Room(id, type, capacity);
+
+                    if (parts.length >= 4
+                            && !parts[3].trim().isEmpty()) {
+
+                        String[] unavailableSlots =
+                                parts[3].trim().split(";");
+
+                        for (String slot : unavailableSlots) {
+                            addTimeRange(
+                                    room.getUnavailableSlots(),
+                                    slot.trim()
+                            );
+                        }
+                    }
+
+                    rooms.add(room);
+
+                } catch (NumberFormatException e) {
+                    System.out.println(
+                            "Warning: Invalid room capacity skipped."
+                    );
+                }
+            }
+
+        } catch (IOException e) {
+            System.out.println(
+                    "Error reading rooms file: " + e.getMessage()
+            );
+        }
+
+        return rooms;
+    }
+
+    // ==================== TIME RANGE HELPER ====================
+
     private void addTimeRange(List<TimeSlot> list, String slot) {
 
-        if (slot.length() < 8) {
+        if (slot == null || slot.length() < 8) {
             return;
         }
 
@@ -181,6 +298,11 @@ public class DataLoader {
             int endHour = Integer.parseInt(
                     slot.substring(6, 8)
             );
+
+            if (startHour < 0 || endHour > 24
+                    || startHour >= endHour) {
+                return;
+            }
 
             for (int hour = startHour; hour < endHour; hour++) {
                 list.add(new TimeSlot(day, hour));

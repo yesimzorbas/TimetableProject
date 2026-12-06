@@ -1,3 +1,4 @@
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -7,13 +8,14 @@ public class ConflictManager {
 
     private List<String> conflicts;
     private List<String> warnings;
+    private List<String> unassignedSessions;
 
-    // Instructor ID -> assigned time slots
     private Map<String, List<TimeSlot>> instructorSchedule;
 
     public ConflictManager() {
         conflicts = new ArrayList<>();
         warnings = new ArrayList<>();
+        unassignedSessions = new ArrayList<>();
         instructorSchedule = new HashMap<>();
     }
 
@@ -25,12 +27,20 @@ public class ConflictManager {
         warnings.add(warning);
     }
 
+    public void addUnassignedSession(String session) {
+        unassignedSessions.add(session);
+    }
+
     public List<String> getConflicts() {
         return conflicts;
     }
 
     public List<String> getWarnings() {
         return warnings;
+    }
+
+    public List<String> getUnassignedSessions() {
+        return unassignedSessions;
     }
 
     public boolean checkInstructorConflict(Instructor instructor, TimeSlot slot) {
@@ -48,13 +58,9 @@ public class ConflictManager {
         List<TimeSlot> assignedSlots = instructorSchedule.get(instructorId);
 
         for (TimeSlot assignedSlot : assignedSlots) {
-
             if (assignedSlot.toString().equals(slot.toString())) {
-                addConflict(
-                        "Instructor " + instructorId
-                                + " has a conflict at " + slot
-                );
-
+                addConflict("Instructor " + instructorId
+                        + " has a conflict at " + slot);
                 return true;
             }
         }
@@ -69,6 +75,10 @@ public class ConflictManager {
 
     public void clearWarnings() {
         warnings.clear();
+    }
+
+    public void clearUnassignedSessions() {
+        unassignedSessions.clear();
     }
 
     public void clearInstructorSchedule() {

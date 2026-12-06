@@ -1,0 +1,3 @@
+courseCode,requestType,value,mandatory
+# Examples: SENG301-T,FIXED_TIME,FRI09-12,MANDATORY
+# Examples: SENG401-L,ROOM,LAB2,MANDATORY

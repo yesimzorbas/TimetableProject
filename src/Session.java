@@ -1,3 +1,4 @@
+
 public class Session {
 
     private String id;
@@ -9,6 +10,7 @@ public class Session {
     private boolean isLab;
     private int yearGroup;
     private String instructorId;
+    private int students;
 
     public Session() {
     }
@@ -75,5 +77,15 @@ public class Session {
 
     public void setSessionType(String sessionType) {
         this.sessionType = sessionType;
+        this.isLab = "LAB".equalsIgnoreCase(sessionType);
+        this.isTheory = "THEORY".equalsIgnoreCase(sessionType);
+    }
+
+    public int getStudents() {
+        return students;
+    }
+
+    public void setStudents(int students) {
+        this.students = students;
     }
 }
