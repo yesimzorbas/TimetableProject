@@ -1,16 +1,22 @@
 SCHEDULED SESSIONS
 SENG101-T | MON 09:00 - 10:00 | 3 hour(s) | R101
-SENG401-T | MON 09:00 - 10:00 | 2 hour(s) | R102
-SENG101-L | TUE 09:00 - 10:00 | 2 hour(s) | LAB2
-SENG201-T | WED 09:00 - 10:00 | 3 hour(s) | R101
-SENG401-L | WED 09:00 - 10:00 | 2 hour(s) | LAB1
-SENG201-L | THU 09:00 - 10:00 | 2 hour(s) | LAB1
-SENG301-L | THU 09:00 - 10:00 | 2 hour(s) | LAB2
-SENG202-T | FRI 09:00 - 10:00 | 3 hour(s) | R101
-SENG301-T | TUE 11:00 - 12:00 | 3 hour(s) | R101
+SENG201-L | MON 09:00 - 10:00 | 2 hour(s) | LAB1
+SENG401-L | MON 09:00 - 10:00 | 2 hour(s) | LAB2
+SENG202-T | MON 11:00 - 12:00 | 3 hour(s) | R102
+SENG101-L | MON 12:00 - 13:00 | 2 hour(s) | LAB2
+SENG201-T | TUE 09:00 - 10:00 | 3 hour(s) | R101
+SENG301-L | TUE 09:00 - 10:00 | 2 hour(s) | LAB1
+SENG301-T | MON 14:00 - 15:00 | 3 hour(s) | R101
+SENG401-T | FRI 13:00 - 14:00 | 2 hour(s) | R101
 
 CONFLICTS
 
 WARNINGS
+Instructor preferred time not met for SENG101-L.
+Instructor preferred time not met for SENG201-L.
+Instructor preferred time not met for SENG202-T.
+Instructor preferred time not met for SENG301-T.
+Instructor preferred time not met for SENG301-L.
+Instructor preferred time not met for SENG401-L.
 
 UNASSIGNED SESSIONS

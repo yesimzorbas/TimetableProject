@@ -10,6 +10,7 @@ public class DataLoader {
     private List<Course> courses;
     private List<Instructor> instructors;
     private List<Room> rooms;
+    private List<SpecialRequest> specialRequests = new ArrayList<>();
 
     public DataLoader() {
         courses = new ArrayList<>();
@@ -279,6 +280,31 @@ public class DataLoader {
 
         return rooms;
     }
+
+
+    public List<SpecialRequest> loadSpecialRequests() {
+        specialRequests.clear();
+        try (BufferedReader br = new BufferedReader(new FileReader("data/constraints.txt"))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                line = line.trim();
+                if (line.isEmpty() || line.startsWith("#") || line.toLowerCase().startsWith("coursecode,")) continue;
+                String[] p = line.split(",", -1);
+                if (p.length < 4) { System.out.println("Invalid special request skipped: " + line); continue; }
+                String code = p[0].trim();
+                String type = p[1].trim().toUpperCase();
+                String value = p[2].trim();
+                boolean mandatory = p[3].trim().equalsIgnoreCase("MANDATORY") || p[3].trim().equalsIgnoreCase("TRUE");
+                if (!code.isEmpty() && !type.isEmpty() && !value.isEmpty())
+                    specialRequests.add(new SpecialRequest(code, type, value, mandatory));
+            }
+        } catch (IOException e) {
+            System.out.println("Could not read constraints.txt: " + e.getMessage());
+        }
+        return specialRequests;
+    }
+
+    public List<SpecialRequest> getSpecialRequests() { return specialRequests; }
 
     // ==================== TIME RANGE HELPER ====================
 
