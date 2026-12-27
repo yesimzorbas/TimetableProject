@@ -100,3 +100,8 @@ A fixed-time value is expressed as `DAYHH-HH`, e.g. `FRI09-12`.
 ## Important submission note
 
 This ZIP contains the project source and existing project documents. Before final submission, the team should review the SRS/SDD/UML/flowchart against the final code, run the remaining edge-case tests listed in `docs/testing/Checkpoint3-Implementation-and-Test-Plan.md`, record actual results, and confirm the instructor's exact delivery requirements.
+## Demo Video
+
+**Project Demonstration – SENG 271**
+
+[Watch the Final Demo Video](https://drive.google.com/file/d/1UCbT89UcZau87nBMqcIqHxjrDmHm8Tr8/view?usp=sharing)
